@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DEFAULT_FILTERS } from '../src/data/filters.ts';
+import { DEFAULT_FILTERS } from '../src/data/filters';
 import {
   buildSearchQuery,
   drawBooks,
   drawFromFallback,
   matchesLength,
   suggestRelaxation,
-} from '../src/services/openLibrary.ts';
-import type { FilterState } from '../src/types/book.ts';
+} from '../src/services/openLibrary';
 
 test('buildSearchQuery encodes all 6 filters cleanly', () => {
-  const filters: FilterState = {
+  const filters = {
     count: 5,
     bookType: 'fiction',
     length: 'short',
@@ -41,42 +40,41 @@ test('matchesLength strictly rejects missing page counts when a length bucket is
 });
 
 test('drawBooks filters Open Library docs strictly and reports shortfalls honestly', async () => {
-  const mockFetch = (async () =>
-    ({
-      ok: true,
-      json: async () => ({
-        numFound: 3,
-        docs: [
-          {
-            key: '/works/OL1W',
-            title: 'Short Match',
-            author_name: ['Author A'],
-            first_publish_year: 2020,
-            number_of_pages_median: 140,
-            cover_i: 123,
-            subject: ['fiction'],
-            language: ['eng'],
-          },
-          {
-            key: '/works/OL2W',
-            title: 'Missing Pages Should Be Excluded',
-            author_name: ['Author B'],
-            first_publish_year: 2020,
-            subject: ['fiction'],
-          },
-          {
-            key: '/works/OL3W',
-            title: 'Skipped Book',
-            author_name: ['Author C'],
-            first_publish_year: 2021,
-            number_of_pages_median: 120,
-            subject: ['fiction'],
-          },
-        ],
-      }),
-    }) as Response) as typeof fetch;
+  const mockFetch = async () => ({
+    ok: true,
+    json: async () => ({
+      numFound: 3,
+      docs: [
+        {
+          key: '/works/OL1W',
+          title: 'Short Match',
+          author_name: ['Author A'],
+          first_publish_year: 2020,
+          number_of_pages_median: 140,
+          cover_i: 123,
+          subject: ['fiction'],
+          language: ['eng'],
+        },
+        {
+          key: '/works/OL2W',
+          title: 'Missing Pages Should Be Excluded',
+          author_name: ['Author B'],
+          first_publish_year: 2020,
+          subject: ['fiction'],
+        },
+        {
+          key: '/works/OL3W',
+          title: 'Skipped Book',
+          author_name: ['Author C'],
+          first_publish_year: 2021,
+          number_of_pages_median: 120,
+          subject: ['fiction'],
+        },
+      ],
+    }),
+  });
 
-  const filters: FilterState = {
+  const filters = {
     ...DEFAULT_FILTERS,
     count: 3,
     length: 'short',
@@ -97,11 +95,11 @@ test('drawBooks filters Open Library docs strictly and reports shortfalls honest
 });
 
 test('drawBooks falls back to curated local catalog when Open Library is unreachable', async () => {
-  const failingFetch = (async () => {
+  const failingFetch = async () => {
     throw new Error('network down');
-  }) as typeof fetch;
+  };
 
-  const filters: FilterState = {
+  const filters = {
     ...DEFAULT_FILTERS,
     count: 3,
     bookType: 'nonfiction',
